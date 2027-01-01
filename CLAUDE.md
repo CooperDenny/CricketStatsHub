@@ -8,7 +8,7 @@ R-based library for fetching clean cricket data from international and domestic 
 CricketStatsHub/
 ├── fetch_cricket_data.R   # Core function — source this to use the library
 ├── update_cricket_data.R  # Example usage of fetch_cricket_data()
-├── generate_bbl_dashboard_data.R  # Writes bbl_dashboard_data.json (latest BBL season)
+├── generate_bbl_dashboard_data.R  # Writes bbl_dashboard_data.json (latest BBL season, or the one named)
 └── bbl_dashboard.html     # Static dashboard that loads the JSON (serve over HTTP)
 ```
 
@@ -129,4 +129,6 @@ Pass these as the `competition` argument. For M/F competitions, also set `gender
 - In `summarise()`, a later expression sees already-summarised columns: compute per-innings maxima (highest score, best figures) before the totals.
 - Verification: every innings' batting runs + extras equals the team total, and batters out equals dismissals. Re-run that reconciliation after touching the aggregation.
 - `type = "match"` uses `fetch_cricsheet_matches()`, which parses the `*_info.csv` files itself: `cricketdata::fetch_cricsheet("match")` (0.3.0) fails because Cricsheet now writes an `info,match_id` row that collides with the id cricketdata derives from the file name. Info rows are ragged (3-5 fields), so read them with `read.csv(fill = TRUE)`. A tie decided by super over has no `winner` row; the winner is in `eliminator`, so `winner = coalesce(winner, eliminator)`. Rain results carry `method` (e.g. "D/L"). The dashboard generator still falls back to the previous JSON's results if the download fails.
+- `bbl_dashboard.html` has no build step and no chart library: tables and SVG scatter plots are drawn by the script in the page. It matches cooperdenny.github.io (ink, paper, grey, one navy; Barlow), so keep new colours out. Data goes into the page as text (`el()`), never as HTML.
+- The dashboard's leaderboards leave out players with fewer than 3 innings, so never sum them for a season total: use `totals` in the JSON, which the generator takes before that filter.
 - Some matches may be missing (Cricsheet coverage gaps)

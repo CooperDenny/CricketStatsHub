@@ -75,8 +75,8 @@ Pass these codes as the `competition` argument to `fetch_cricket_data()`. For co
 
 - `fetch_cricket_data.R`: Core function — source this to fetch data.
 - `update_cricket_data.R`: Example usage of `fetch_cricket_data()`.
-- `generate_bbl_dashboard_data.R`: Builds `bbl_dashboard_data.json` for the latest BBL season.
-- `bbl_dashboard.html`: Sortable, filterable BBL leaderboards, results and standings. Serve the folder (e.g. `python3 -m http.server`) and open it; it loads the JSON with `fetch`, which browsers block from `file://`.
+- `generate_bbl_dashboard_data.R`: Builds `bbl_dashboard_data.json` for the latest BBL season, or the one you name: `Rscript generate_bbl_dashboard_data.R 2025/26`.
+- `bbl_dashboard.html`: One BBL season on a page: team records, batting and bowling charts with sortable tables, and every result, filtered by team, player or venue. Works on phones. Serve the folder (e.g. `python3 -m http.server`) and open it; it loads the JSON with `fetch`, which browsers block from `file://`.
 - `CricketStatsHub.Rproj`: R project file.
 
 ## Usage

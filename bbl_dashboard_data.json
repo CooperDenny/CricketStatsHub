@@ -1,6 +1,12 @@
 {
   "season": "2025/26",
-  "generated_at": "2026-11-18 10:36:20",
+  "generated_at": "2027-01-01 13:28:22",
+  "totals": {
+    "runs_off_bat": 13045,
+    "fours": 1086,
+    "sixes": 551,
+    "wickets": 575
+  },
   "batting": [
     {
       "batter": "FH Allen",
@@ -558,7 +564,7 @@
       "highest_label": "51"
     },
     {
-      "batter": "JA Davies",
+      "batter": "JD Davies",
       "team": "Sydney Sixers",
       "innings": 8,
       "highest": 35,
@@ -1677,7 +1683,7 @@
       "strike_rate": 15.9
     },
     {
-      "bowler": "JA Davies",
+      "bowler": "JD Davies",
       "team": "Sydney Sixers",
       "innings": 11,
       "balls": 180,
@@ -2693,7 +2699,7 @@
       "result": "won",
       "super_over": false,
       "method": null,
-      "player_of_match": "JA Davies",
+      "player_of_match": "JD Davies",
       "toss_winner": "Hobart Hurricanes",
       "toss_decision": "field",
       "margin": "57 runs"
@@ -2965,7 +2971,7 @@
       "result": "won",
       "super_over": false,
       "method": null,
-      "player_of_match": "JA Davies",
+      "player_of_match": "JD Davies",
       "toss_winner": "Sydney Sixers",
       "toss_decision": "field",
       "margin": "6 wickets"
@@ -3016,7 +3022,7 @@
       "result": "won",
       "super_over": false,
       "method": null,
-      "player_of_match": "JA Davies",
+      "player_of_match": "JD Davies",
       "toss_winner": "Sydney Sixers",
       "toss_decision": "field",
       "margin": "3 wickets"

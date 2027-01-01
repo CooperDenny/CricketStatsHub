@@ -3,11 +3,12 @@
 #  Project:       CricketStatsHub
 #  Author:        Cooper Denny
 #
-#  Purpose:       Fetch BBL data for the most recent season and write JSON files
-#                 consumed by bbl_dashboard.html.
+#  Purpose:       Fetch BBL data for one season (the most recent by default) and
+#                 write the JSON file consumed by bbl_dashboard.html.
 #
 #  Usage:         source("generate_bbl_dashboard_data.R")
 #                 # OR from terminal: Rscript generate_bbl_dashboard_data.R
+#                 # For an earlier season: Rscript generate_bbl_dashboard_data.R 2025/26
 #
 #  Output:        bbl_dashboard_data.json  (in the same directory)
 ####################################################################################
@@ -35,12 +36,27 @@ matches_all <- tryCatch(
   }
 )
 
-# ── Identify most recent season ──────────────────────────────────────────────
-latest_season <- batting_all |> pull(season) |> unique() |> sort(decreasing = TRUE) |> first()
-cat("Most recent season:", latest_season, "\n")
+# ── Pick the season ──────────────────────────────────────────────────────────
+# The one named on the command line, otherwise the most recent
+seasons       <- batting_all |> pull(season) |> unique() |> sort(decreasing = TRUE)
+requested     <- commandArgs(trailingOnly = TRUE)
+target_season <- if (length(requested) > 0) requested[[1]] else first(seasons)
+if (!target_season %in% seasons) {
+  stop("No BBL data for ", target_season, ". Seasons available: ", paste(seasons, collapse = ", "))
+}
+cat("Season:", target_season, "\n")
 
-batting  <- batting_all  |> filter(season == latest_season)
-bowling  <- bowling_all  |> filter(season == latest_season)
+batting  <- batting_all  |> filter(season == target_season)
+bowling  <- bowling_all  |> filter(season == target_season)
+
+# ── Season totals ────────────────────────────────────────────────────────────
+# Taken before the 3-innings filter below, so every player counts
+season_totals <- list(
+  runs_off_bat = sum(batting$runs),
+  fours        = sum(batting$fours),
+  sixes        = sum(batting$sixes),
+  wickets      = sum(!batting$not_out)
+)
 
 # ── Batting leaderboard ──────────────────────────────────────────────────────
 # Aggregate across all innings for each batter. Per-innings maxima (highest,
@@ -109,7 +125,7 @@ previous    <- if (file.exists(output_path)) read_json(output_path, simplifyVect
 if (!is.null(matches_all)) {
   # ── Match results ────────────────────────────────────────────────────────────
   match_results <- matches_all |>
-    filter(season == latest_season) |>
+    filter(season == target_season) |>
     select(
       match_id,
       date,
@@ -157,18 +173,19 @@ if (!is.null(matches_all)) {
     ) |>
     mutate(win_pct = round(wins / played * 100, 1)) |>
     arrange(desc(wins), desc(win_pct))
-} else if (!is.null(previous) && identical(previous$season, latest_season)) {
+} else if (!is.null(previous) && identical(previous$season, target_season)) {
   message("Keeping match results and standings from the previous run (", previous$generated_at, ")")
   match_results <- previous$matches
   team_results  <- previous$standings
 } else {
-  stop("No match data for ", latest_season, " and no previous run to fall back on.")
+  stop("No match data for ", target_season, " and no previous run to fall back on.")
 }
 
 # ── Compile and write JSON ───────────────────────────────────────────────────
 dashboard_data <- list(
-  season         = latest_season,
+  season         = target_season,
   generated_at   = format(Sys.time(), "%Y-%m-%d %H:%M:%S"),
+  totals         = season_totals,
   batting        = batting_leader,
   bowling        = bowling_leader,
   matches        = match_results,
