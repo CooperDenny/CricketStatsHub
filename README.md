@@ -76,6 +76,7 @@ Pass these codes as the `competition` argument to `fetch_cricket_data()`. For co
 - `fetch_cricket_data.R`: Core function — source this to fetch data.
 - `update_cricket_data.R`: Example usage of `fetch_cricket_data()`.
 - `generate_bbl_dashboard_data.R`: Builds `bbl_dashboard_data.json` for the latest BBL season, or the one you name: `Rscript generate_bbl_dashboard_data.R 2025/26`.
+- `generate_explorer_data.R`, with `explorer_places.R` and `explorer_history.R`: the data for the [records finder](#records-finder-data).
 - `bbl_dashboard.html`: One BBL season on a page: team records, batting and bowling charts with sortable tables, and every result, filtered by team, player or venue. Works on phones. Serve the folder (e.g. `python3 -m http.server`) and open it; it loads the JSON with `fetch`, which browsers block from `file://`.
 - `CricketStatsHub.Rproj`: R project file.
 
@@ -99,6 +100,17 @@ bbl_matches <- fetch_cricket_data("bbl", type = "match")
 # Women-only competitions default to gender = "female"
 wbbl_batting <- fetch_cricket_data("wbb", type = "batting")
 ```
+
+## Records finder data
+
+[The cricket records finder](https://cooperdenny.github.io/projects/cricket-stats-hub/records/) answers questions such as which batters averaging 50+ in Tests have the best strike rate in Australia. `generate_explorer_data.R` makes its data, one JSON file of innings per format:
+
+```bash
+Rscript generate_explorer_data.R explorer_data              # every format
+Rscript generate_explorer_data.R explorer_data tests-men    # just one
+```
+
+Cricsheet's Tests start in December 2001. Men's Tests it doesn't have come from [a public dataset of ESPNcricinfo scorecards](https://huggingface.co/datasets/bhuvaneshprasad/test-cricket-dataset-1877-2014), which states no licence. In the 786 Tests found in both, 28,640 of 28,641 batting innings agree. `explorer_history.R` records the checks, and `explorer_places.R` gives every ground's country.
 
 ## How the stats are calculated
 

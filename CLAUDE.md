@@ -9,6 +9,9 @@ CricketStatsHub/
 ├── fetch_cricket_data.R   # Core function — source this to use the library
 ├── update_cricket_data.R  # Example usage of fetch_cricket_data()
 ├── generate_bbl_dashboard_data.R  # Writes bbl_dashboard_data.json (latest BBL season, or the one named)
+├── generate_explorer_data.R  # Writes one JSON of innings per format for the records finder on cooperdenny.github.io
+├── explorer_places.R      # Country of every ground, and renamed grounds (used by generate_explorer_data.R)
+├── explorer_history.R     # Men's Tests Cricsheet doesn't have, back to 1877 (used by generate_explorer_data.R)
 └── bbl_dashboard.html     # Static dashboard that loads the JSON (serve over HTTP)
 ```
 
@@ -48,6 +51,8 @@ fetch_cricket_data(competition, type = c("bbb", "batting", "bowling", "match"), 
 ## Data source
 
 `cricketdata` R package, which pulls from Cricsheet (ball-by-ball data). Batting and bowling stats are derived by aggregating ball-by-ball data.
+
+`generate_explorer_data.R` also uses a Hugging Face dataset of ESPNcricinfo scorecards for men's Tests Cricsheet doesn't have. It has no stated licence. Only the records finder uses it; `fetch_cricket_data()` never does. A new ground stops the script until `explorer_places.R` gives its country.
 
 ## Competition codes
 

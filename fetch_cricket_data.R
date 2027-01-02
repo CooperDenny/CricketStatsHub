@@ -148,24 +148,7 @@ summarise_bowling <- function(bbb) {
 # records those as outcome = "tie" with the super-over winner in "eliminator").
 # result is "won", "tie" (no super over or it was also tied) or "no result".
 fetch_cricsheet_matches <- function(competition, gender = c("male", "female")) {
-  gender <- match.arg(gender)
-  url <- paste0("https://cricsheet.org/downloads/", competition, "_", gender, "_csv2.zip")
-
-  zip_path <- tempfile(fileext = ".zip")
-  dir      <- tempfile("cricsheet_")
-  on.exit(unlink(c(zip_path, dir), recursive = TRUE), add = TRUE)
-  utils::download.file(url, zip_path, mode = "wb", quiet = TRUE)
-  files <- utils::unzip(zip_path, exdir = dir)
-  files <- files[grepl("_info\\.csv$", files)]
-
-  info <- map(files, \(f) {
-    # Rows are ragged (3 to 5 fields), which read.csv's fill handles quietly
-    utils::read.csv(f, header = FALSE, skip = 1, fill = TRUE, colClasses = "character",
-                    col.names = c("kind", "key", "value", "value2", "value3"),
-                    na.strings = "", encoding = "UTF-8")
-  }) |>
-    set_names(sub("_info\\.csv$", "", basename(files))) |>
-    list_rbind(names_to = "file_id") |>
+  info <- read_cricsheet_info(competition, match.arg(gender)) |>
     filter(kind == "info")
 
   # Keys with one value per match
@@ -214,4 +197,27 @@ fetch_cricsheet_matches <- function(competition, gender = c("male", "female")) {
            team1, team2, toss_winner, toss_decision, winner, winner_runs, winner_wickets,
            result, super_over, method, player_of_match) |>
     arrange(date, match_id)
+}
+
+# Every row of Cricsheet's *_info.csv files for a competition, as file_id, kind, key, value, value2, value3.
+# kind is "info" throughout; the "registry" rows (key = "registry") give each player's permanent Cricsheet
+# id: value = "people", value2 = name as used in the ball-by-ball data, value3 = id.
+read_cricsheet_info <- function(competition, gender) {
+  url <- paste0("https://cricsheet.org/downloads/", competition, "_", gender, "_csv2.zip")
+
+  zip_path <- tempfile(fileext = ".zip")
+  dir      <- tempfile("cricsheet_")
+  on.exit(unlink(c(zip_path, dir), recursive = TRUE), add = TRUE)
+  utils::download.file(url, zip_path, mode = "wb", quiet = TRUE)
+  files <- utils::unzip(zip_path, exdir = dir)
+  files <- files[grepl("_info\\.csv$", files)]
+
+  map(files, \(f) {
+    # Rows are ragged (3 to 5 fields), which read.csv's fill handles quietly
+    utils::read.csv(f, header = FALSE, skip = 1, fill = TRUE, colClasses = "character",
+                    col.names = c("kind", "key", "value", "value2", "value3"),
+                    na.strings = "", encoding = "UTF-8")
+  }) |>
+    set_names(sub("_info\\.csv$", "", basename(files))) |>
+    list_rbind(names_to = "file_id")
 }
